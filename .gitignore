@@ -35,3 +35,12 @@ build/
 .env
 .env.local
 
+# Competitive programming artifacts
+.cph/
+*.prob
+
+# Installers & runtime logs
+*.exe
+*.log
+
+

@@ -6,25 +6,22 @@ A data-driven analytics platform for Indian judicial decisions using SQL-based d
 
 ![Analytics Dashboard Overview](https://github.com/user-attachments/assets/6e8af7f4-c02a-4a15-a3d5-1ef5caa99647)
 
-## Architecture (BIE Style)
+## Architecture
 
-```
-Legal Documents (PDF)
-        │
-        ▼
-ETL Pipeline (Python + PyMuPDF)
-        │
-        ▼
-Structured Data Warehouse (PostgreSQL)
-        │
-        ├── Vector Search (ChromaDB)
-        │
-        ▼
-Analytics Layer (SQL Queries)
-        │
-        ▼
-BI Dashboard (Power BI / React Analytics)
-```
+![LexiGuard — Reference AWS & System Architecture](docs/architecture.svg)
+
+*Vector source: [`docs/architecture.svg`](docs/architecture.svg) · Raster export: [`docs/architecture.png`](docs/architecture.png)*
+
+| Step | Flow | Details |
+|------|------|---------|
+| **1** | **UI → CloudFront → S3** | Serves the React 18 / Vite SPA bundle and stores uploaded judgment PDFs |
+| **2** | **UI → FastAPI Backend** | REST requests from the frontend to `backend/app.py` (`/api/*`) |
+| **3** | **UI → Auth & Secrets** | *(Production / Optional)* Amazon Cognito SSO and AWS Secrets Manager (`.env` keys locally) |
+| **4** | **FastAPI → RAG & AI Engine** | Routes search, comparison, and bias requests to `retriever.py` and `case_comparer.py` |
+| **5** | **RAG & AI → Ingestion & AI Workflow** | Triggers PDF ETL (`ingest.py`: PyMuPDF extraction, cleaning, LangChain chunking, SHA-256 manifest) |
+| **6** | **Indian Kanoon API → Workflow** | Live search and judgment retrieval from `api.indiankanoon.org` |
+| **7** | **Google Gemini / HF → ML Compute** | `gemini-2.5-flash` reasoning plus `InLegalBERT` / `all-MiniLM-L6-v2` embeddings and cross-encoder re-ranking |
+| **8** | **FastAPI → ChromaDB Vector Store** | Queries `legal_cases` (Cosine HNSW) for collection counts and dashboard endpoints |
 
 ## Project Structure
 
